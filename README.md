@@ -12,6 +12,13 @@ Full 2D-animation film project (Remotion + React + TypeScript): 41 chapters, 16 
 - `docs/BEAT_MAP.md` — narration-to-visual map; `public/amagolpo.srt` — subtitles; `docs/QC_REPORT.md`.
 - `public/fonts/` — self-hosted Hind Siliguri + Space Grotesk (renders work offline).
 
+## Latest render
+
+[**release `render-1-1`**](https://github.com/gdboy8777-source/pantar-hari/releases/tag/render-1-1) —
+`amagolpo.mp4` 253 MB · 16 m 26 s · 1920×1080 · 30 fps (−16 LUFS), plus raw render,
+3 thumbnails and the SRT. Built by [run #49441969661](https://github.com/gdboy8777-source/pantar-hari/actions/runs/49441969661)
+in 47 m 29 s on `ubuntu-latest`.
+
 ## Render (GitHub Actions)
 
 The film is rendered **on GitHub**, never on the machine you read this on.
