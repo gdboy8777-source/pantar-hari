@@ -1,0 +1,125 @@
+import type { Action, Story } from "../engine/types";
+
+const say = (who: string, to: string, text: string, emo: import("../engine/types").Emotion = "neutral"): Action => ({ t: "say", who, to, text, emo });
+const nar = (text: string): Action => ({ t: "narrate", text });
+
+/** stories that exercise the contact systems in the real episode renderer */
+export const BD2_STORIES: Story[] = [
+  {
+    key: "bd2-sleep-wake",
+    title: "ঘুম ও জাগা — চারপাইয়ে",
+    en: "Sit on the edge, lie down, sleep, wake and stand (charpai)",
+    scene: "env:village-room:1",
+    logline: "খাটের কিনারায় বসা → পা তুলে শোয়া → ঘুম → আস্তে জেগে ওঠা → বসা → দাঁড়ানো। শরীর সত্যিই চারপাইয়ের ওপর, মাথা বালিশে।",
+    roles: [
+      { id: "elder", pool: ["bd-farmer-old", "bd-elder-woman"], spot: "s2" },
+      { id: "child", pool: ["bd-toddler", "bd-schoolboy"], spot: "s4", hidden: false },
+    ],
+    beats: [
+      nar("দুপুরের ক্লান্তি। বুড়ো মানুষটি ধীরে ধীরে চারপাইয়ের দিকে যায়।"),
+      { t: "sit", who: "elder", spot: "bed-edge" },
+      { t: "wait", frames: 20 },
+      { t: "lie", who: "elder", spot: "bed-edge" },
+      { t: "wait", frames: 150 },
+      say("child", "elder", "দাদু, ওঠো! ভাত হয়েছে।", "happy"),
+      { t: "wake", who: "elder" },
+      say("elder", "child", "আহ্‌... একটু চোখ লেগে গিয়েছিল।", "tired"),
+      { t: "stand", who: "elder" },
+      { t: "wait", frames: 30 },
+    ],
+  },
+  {
+    key: "bd2-sit-matrix",
+    title: "বসার পরীক্ষা — বেঞ্চ, পিঁড়ি",
+    en: "Sitting on bench / piri with contact geometry",
+    scene: "env:tin-homestead:2",
+    logline: "বিভিন্ন আসনে বসা ও ওঠা — পেলভিস আসনে, পা মাটিতে।",
+    roles: [
+      { id: "a", pool: ["bd-village-mother"], spot: "s2" },
+      { id: "b", pool: ["bd-farmer-young"], spot: "s5" },
+    ],
+    beats: [
+      { t: "sit", who: "a", spot: "piri" },
+      { t: "sit", who: "b", spot: "bench" },
+      say("a", "b", "বসো, একটু জিরিয়ে নাও।", "happy"),
+      { t: "wait", frames: 60 },
+      { t: "stand", who: "b" },
+      { t: "stand", who: "a" },
+    ],
+  },
+  // ───────── integration stories: every beat below is authored with the PRODUCTION DSL (stage / cam / sit / lie) ─────────
+  {
+    key: "bd2-fish-market-carry",
+    title: "মাছের বাজারে ইলিশ ও কাতলা",
+    en: "Fish market: new fish types on trays, carried by hand, camera patterns",
+    scene: "env:fish-market:2",
+    logline: "৫৪ প্রজাতির ক্যাটালগ থেকে ইলিশ, কাতলা, কই ট্রে-তে; বিক্রেতা হাতে ইলিশ তুলে দেখায়; ক্যামেরা প্যাটার্ন।",
+    roles: [
+      { id: "seller", pool: ["bd-fish-seller"], spot: "s2" },
+      { id: "buyer", pool: ["bd-village-aunt", "bd-hajji"], spot: "s4" },
+    ],
+    beats: [
+      { t: "cam", id: "cam-push-in-wide" },
+      { t: "stage", item: "fish", id: "katla", at: { x: 760, y: 985 }, dur: 30, scale: 0.9 },
+      { t: "stage", item: "fish", id: "koi", at: { x: 900, y: 990 }, dur: 30, scale: 0.9, fx: "flop" },
+      { t: "stage", item: "fish", id: "rui", at: { x: 1040, y: 985 }, dur: 30, scale: 0.9 },
+      { t: "stage", item: "fish", id: "ilish", at: "s2", dur: 400, held: { who: "seller", hand: "R" }, scale: 1 },
+      nar("সকালের মাছের বাজার। বিক্রেতা তাজা ইলিশটা হাতে তুলে ধরে।"),
+      say("seller", "buyer", "আপা, নদীর ইলিশ! আজ ভোরেই উঠেছে।", "happy"),
+      { t: "cam", id: "cam-two-shot-medium", who: "seller", to: "buyer" },
+      say("buyer", "seller", "দাম কত করে?", "neutral"),
+      { t: "wait", frames: 40 },
+    ],
+  },
+  {
+    key: "bd2-street-vehicles",
+    title: "রাস্তায় রিকশা, বাস, সিএনজি",
+    en: "Street: several vehicle types move with real speed-linked wheels; one stays parked",
+    scene: "env:mirpur-road:1",
+    logline: "বিভিন্ন গাড়ি — চলন্তগুলোর চাকা দূরত্ব অনুযায়ী ঘোরে, দাঁড়ানো ট্রাকের চাকা স্থির।",
+    roles: [
+      { id: "a", pool: ["bd-clerk"], spot: "s2" },
+      { id: "b", pool: ["bd-college-girl"], spot: "s4" },
+    ],
+    beats: [
+      { t: "cam", id: "cam-pan-wide" },
+      { t: "stage", item: "vehicle", id: "veh-truck-01", at: { x: 1560, y: 900 }, dur: 10, scale: 1.4 },
+      { t: "stage", item: "vehicle", id: "veh-cycle-rickshaw-01", at: { x: -200, y: 1000 }, to: { x: 2100, y: 1000 }, dur: 300, scale: 1.5 },
+      { t: "stage", item: "vehicle", id: "veh-bus-01", at: { x: 2200, y: 930 }, to: { x: -300, y: 930 }, dur: 340, scale: 1.5 },
+      { t: "stage", item: "vehicle", id: "veh-cng-01", at: { x: -250, y: 960 }, to: { x: 2100, y: 960 }, dur: 260, scale: 1.6 },
+      say("a", "b", "এই রাস্তায় সবসময় এত ভিড়।", "tired"),
+      { t: "cam", id: "cam-track-medium", who: "a" },
+      say("b", "a", "রিকশাই ভরসা — বাস তো আটকেই থাকে।", "neutral"),
+      { t: "wait", frames: 160 },
+    ],
+  },
+  {
+    key: "bd2-seat-lab",
+    title: "বসার ল্যাব — ১৫ ধরনের আসন",
+    en: "Seat lab: every seat kind used by child / adult / elder actors",
+    scene: "bd2:seat-lab",
+    logline: "শিশু, প্রাপ্তবয়স্ক, বৃদ্ধ — ভিন্ন আসনে বসা ও ওঠা; বৃদ্ধ হাত ভর দিয়ে ওঠেন।",
+    roles: [
+      { id: "kid", pool: ["bd-schoolboy"], spot: "s1" },
+      { id: "man", pool: ["bd-farmer-young"], spot: "s2" },
+      { id: "old", pool: ["bd-farmer-old"], spot: "s3" },
+    ],
+    beats: [
+      { t: "sit", who: "old", spot: "chair" },
+      { t: "sit", who: "man", spot: "bench" },
+      { t: "sit", who: "kid", spot: "piri" },
+      { t: "wait", frames: 70 },
+      { t: "stand", who: "kid" },
+      { t: "sit", who: "kid", spot: "morha" },
+      { t: "stand", who: "man" },
+      { t: "sit", who: "man", spot: "stool" },
+      { t: "wait", frames: 60 },
+      { t: "stand", who: "old" },
+      { t: "sit", who: "old", spot: "sofa" },
+      { t: "wait", frames: 60 },
+      { t: "stand", who: "kid" },
+      { t: "stand", who: "man" },
+      { t: "stand", who: "old" },
+    ],
+  },
+];

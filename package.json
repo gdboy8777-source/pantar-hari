@@ -1,0 +1,43 @@
+{
+  "name": "pantar-hari",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "qc": "tsx tools/qc.ts",
+    "render": "remotion render remotion/index.ts AmaGolpo render/amagolpo.mp4 --public-dir=public --concurrency=2",
+    "render:raw": "remotion render remotion/index.ts AmaGolpo render/amagolpo-raw.mp4 --public-dir=public --concurrency=2 --crf=18",
+    "thumbnails": "remotion still remotion/index.ts ThumbA render/amagolpo-thumbnail-A.png --public-dir=public && remotion still remotion/index.ts ThumbB render/amagolpo-thumbnail-B.png --public-dir=public && remotion still remotion/index.ts ThumbC render/amagolpo-thumbnail-C.png --public-dir=public"
+  },
+  "dependencies": {
+    "@remotion/noise": "^4.0.549",
+    "@remotion/player": "^4.0.549",
+    "clsx": "2.1.1",
+    "html-to-image": "^1.11.13",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "remotion": "^4.0.549",
+    "tailwind-merge": "3.4.0"
+  },
+  "devDependencies": {
+    "@fontsource/hind-siliguri": "^5.2.8",
+    "@fontsource/space-grotesk": "^5.2.8",
+    "@remotion/cli": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.1",
+    "playwright-core": "^1.56.0",
+    "tailwindcss": "4.1.17",
+    "tsx": "^4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vite-plugin-singlefile": "2.3.0"
+  }
+}

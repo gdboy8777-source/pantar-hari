@@ -1,0 +1,13 @@
+import fs from "fs";
+import { srt, beatMapMd, rows } from "../src/film/export";
+import { film, TOTAL_FRAMES, FPS } from "../src/film/film";
+fs.mkdirSync("docs", { recursive: true });
+fs.writeFileSync("public/amagolpo.srt", srt());
+fs.writeFileSync("docs/BEAT_MAP.md", beatMapMd());
+const F = film();
+const err = F.reduce((n, s) => n + s.tl.issues.filter((i) => i.level === "error").length, 0);
+const late = F.reduce((n, s) => n + s.tl.sync.filter((x) => x.drift > 12).length, 0);
+const hand = F.reduce((n, s) => n + ((s.handheld ?? 0) > 0 ? s.end - s.start : 0), 0);
+const stats = { chapters: F.length, items: rows().length, durationSec: +(TOTAL_FRAMES / FPS).toFixed(2), compileErrors: err, lateActionsOver12f: late, handheldShare: +(hand / TOTAL_FRAMES).toFixed(3) };
+fs.writeFileSync("src/film/stats.json", JSON.stringify(stats, null, 1));
+console.log(stats);
