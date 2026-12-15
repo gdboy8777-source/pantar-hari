@@ -12,26 +12,25 @@ Full 2D-animation film project (Remotion + React + TypeScript): 41 chapters, 16 
 - `docs/BEAT_MAP.md` — narration-to-visual map; `public/amagolpo.srt` — subtitles; `docs/QC_REPORT.md`.
 - `public/fonts/` — self-hosted Hind Siliguri + Space Grotesk (renders work offline).
 
-## Render
+## Render (GitHub Actions)
+
+The film is rendered **on GitHub**, never on the machine you read this on.
+Pushing to `main` or any `arena/**` branch (or `gh workflow run render.yml`)
+runs `.github/workflows/render.yml`: QC → full 1080p render → thumbnails →
+loudness pass → deliverables.
+
+Outputs of every run:
+
+- `amagolpo.mp4` — final, loudness-normalised (16:26, 1920×1080, 30 fps)
+- `amagolpo-raw.mp4`, `amagolpo.srt`, `amagolpo-thumbnail-{A,B,C}.png`
+- attached to the run as artifact **and** to a release tagged `render-<run>-<attempt>`
 
 ```bash
-npm install --ignore-scripts
-bash tools/local-render.sh                 # -> render/amagolpo-raw.mp4 (~70 min on 2 vCPU)
+gh run list --workflow render.yml
+gh run watch
+gh run download <run-id> -n amagolpo-deliverables -D out
 ```
 
-See **`docs/RENDER.md`** for the loudness pass, thumbnails, and why the scripts
-avoid Remotion's browser/font downloads.
-
-```bash
-npm run qc                                 # compile all 41 chapters, 0 errors required
-```
-
-## Video output
-
-Rendered files land in `render/` and are git-ignored (they are far above
-GitHub's 100 MB file limit):
-
-- `render/amagolpo.mp4` — final, loudness-normalised, subtitle-ready (16:26, 1080p)
-- `render/amagolpo-raw.mp4` — Remotion output straight from the renderer
-- `render/amagolpo-thumbnail-{A,B,C}.png` — 1280×720 thumbnails
-- `render/amagolpo.srt` — subtitles
+`npm run qc` compiles all 41 chapters locally (0 errors required) if you want a
+pre-flight check. Full details, including the offline font/Chromium notes:
+**`docs/RENDER.md`**.

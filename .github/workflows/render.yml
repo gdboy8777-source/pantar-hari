@@ -1,26 +1,51 @@
 name: Render AmaGolpo
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ["src/**", "remotion/**", "public/**"]
+    branches: [main, "arena/**"]
+    paths:
+      - "src/**"
+      - "remotion/**"
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/render.yml"
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+        with:
+          node-version: 20
+          cache: npm
+
       - run: npm ci
       - run: npm i --no-save @remotion/cli@4.0.549 @remotion/renderer@4.0.549
+
       - name: Pre-render checks (compile every chapter, 0 errors required)
         run: npx tsx tools/qc.ts | tail -8
-      - name: Render film 1920x1080
+
+      - name: Render film 1920x1080 (16m26s, 29594 frames)
         run: npx remotion render remotion/index.ts AmaGolpo out/amagolpo-raw.mp4 --public-dir=public --concurrency=4 --crf=18
+
       - name: Thumbnails 1280x720
         run: |
-          for t in A B C; do npx remotion still remotion/index.ts Thumb$t out/amagolpo-thumbnail-$t.png --public-dir=public; done
+          for t in A B C; do
+            npx remotion still remotion/index.ts Thumb$t out/amagolpo-thumbnail-$t.png --public-dir=public
+          done
+
       - name: Final mix (narration dominant; optional music ducked ~30 dB under speech)
         run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg
@@ -30,5 +55,27 @@ jobs:
             ffmpeg -y -i out/amagolpo-raw.mp4 -af loudnorm=I=-16:TP=-1.5 -c:v copy -c:a aac -b:a 192k out/amagolpo.mp4
           fi
           cp public/amagolpo.srt out/
-      - uses: actions/upload-artifact@v4
-        with: { name: amagolpo-deliverables, path: out/ }
+          ls -lh out/
+
+      - name: Upload deliverables (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: amagolpo-deliverables
+          path: out/
+          retention-days: 90
+
+      - name: Publish downloadable release (survives artifact expiry)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="render-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" \
+            out/amagolpo.mp4 \
+            out/amagolpo-raw.mp4 \
+            out/amagolpo.srt \
+            out/amagolpo-thumbnail-A.png \
+            out/amagolpo-thumbnail-B.png \
+            out/amagolpo-thumbnail-C.png \
+            --title "AmaGolpo · পান্তার হাঁড়ি — render #${GITHUB_RUN_NUMBER}" \
+            --notes "16 m 26 s · 1920×1080 · 30 fps · narration baked in · loudness −16 LUFS. Built from ${GITHUB_SHA}." \
+            --target "$GITHUB_SHA"
